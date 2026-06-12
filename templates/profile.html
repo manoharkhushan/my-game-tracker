@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="profile-header">
+    <h1 style="color: var(--accent-purple);">Profile Settings</h1>
+    <p style="color: var(--text-muted); margin-top: 0.5rem;">Update your public details and avatar here.</p>
+</section>
+
+<section class="profile-card" style="background: var(--bg-card); padding: 2rem; border-radius: 8px; margin-top: 2rem; display: flex; gap: 2rem; align-items: center;">
+    
+    <img src="{{ user.avatar }}" alt="User Avatar" style="width: 120px; height: 120px; border-radius: 50%; background: #333; border: 3px solid var(--accent-purple); object-fit: cover;">
+    
+    <div id="profile-display" style="flex: 1;">
+        <h1 style="color: white; font-size: 2rem; margin-bottom: 0.5rem;">{{ user.username }}</h1>
+        <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 1rem;">{{ user.bio }}</p>
+        <button class="add-btn" style="width: auto; padding: 0.5rem 1.5rem;" onclick="document.getElementById('profile-edit').style.display='block'; document.getElementById('profile-display').style.display='none';">Edit Profile</button>
+    </div>
+
+    <div id="profile-edit" style="display: none; flex: 1;">
+        <form method="POST" action="{{ url_for('profile') }}" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 1rem;">
+            <div>
+                <label style="color: var(--text-muted); font-size: 0.9rem;">Username</label>
+                <input type="text" name="username" value="{{ user.username }}" required style="width: 100%; padding: 0.5rem; border-radius: 4px; border: none; background: #121212; color: white;">
+            </div>
+            <div>
+                <label style="color: var(--text-muted); font-size: 0.9rem;">Bio</label>
+                <input type="text" name="bio" value="{{ user.bio }}" required style="width: 100%; padding: 0.5rem; border-radius: 4px; border: none; background: #121212; color: white;">
+            </div>
+            <div>
+                <label style="color: var(--text-muted); font-size: 0.9rem;">Upload New Avatar (.jpg, .png)</label>
+                <input type="file" name="profile_picture" accept="image/*" style="width: 100%; padding: 0.5rem; background: #121212; color: white; border-radius: 4px;">
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                <button type="submit" class="add-btn" style="width: auto; padding: 0.5rem 1.5rem; background: var(--accent-purple); color: black;">Save Changes</button>
+                <button type="button" class="add-btn" style="width: auto; padding: 0.5rem 1.5rem; border-color: #555; color: #aaa;" onclick="document.getElementById('profile-edit').style.display='none'; document.getElementById('profile-display').style.display='block';">Cancel</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

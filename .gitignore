@@ -1,0 +1,14 @@
+# Security
+.env
+
+# Virtual Environment
+venv/
+env/
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# Uploaded images (Optional, keeps your repo light)
+static/uploads/*
+!static/uploads/.gitkeep

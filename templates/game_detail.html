@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="game-detail-container" style="position: relative; border-radius: 12px; overflow: hidden; background: var(--bg-card); margin-top: 1.5rem;">
+    
+    {% if game.bg_url %}
+    <div class="game-bg-hero" style="
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: linear-gradient(to bottom, rgba(18, 18, 18, 0.4) 0%, rgba(30, 30, 30, 0.95) 85%, var(--bg-card) 100%), url('{{ game.bg_url }}');
+        background-size: cover;
+        background-position: center top;
+        opacity: 0.35;
+        z-index: 1;
+    "></div>
+    {% endif %}
+
+    <div class="game-detail-content" style="position: relative; z-index: 2; display: flex; gap: 2.5rem; padding: 3rem 2.5rem; flex-wrap: wrap;">
+        
+        <div class="detail-left-col" style="flex: 1; min-width: 260px; max-width: 300px;">
+            {% if game.cover_url %}
+                <img src="{{ game.cover_url }}" alt="{{ game.name }} Cover" style="width: 100%; border-radius: 8px; box-shadow: 0 8px 16px rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.1);">
+            {% else %}
+                <div class="cover-placeholder" style="height: 400px; border-radius: 8px;"></div>
+            {% endif %}
+            
+            <button class="add-btn" style="margin-top: 1.5rem; padding: 1rem; font-size: 1.1rem; font-weight: bold; width: 100%;">+ Add to My List</button>
+        </div>
+
+        <div class="detail-right-col" style="flex: 2; min-width: 320px;">
+            <h1 style="font-size: 3rem; font-weight: 800; text-shadow: 0 2px 4px rgba(0,0,0,0.8); margin-bottom: 0.5rem; color: #fff;">{{ game.name }}</h1>
+            
+            {% if game.rating %}
+                <div style="margin-bottom: 2rem;">
+                    <span class="rating-badge" style="font-size: 1.1rem; padding: 0.5rem 1rem; border-radius: 6px;">IGDB Rating: {{ game.rating }}%</span>
+                </div>
+            {% endif %}
+
+            <h3 style="color: var(--accent-purple); font-size: 1.3rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.75rem;">Summary</h3>
+            <p style="line-height: 1.7; font-size: 1.1rem; color: rgba(255, 255, 255, 0.9); text-shadow: 0 1px 2px rgba(0,0,0,0.5); margin-bottom: 2.5rem; text-align: justify;">
+                {{ game.summary if game.summary else "Comprehensive database records do not contain a plot breakdown for this game entry yet." }}
+            </p>
+
+            <div style="display: flex; gap: 4rem; flex-wrap: wrap; background: rgba(0,0,0,0.3); padding: 1.5rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+                <div>
+                    <h4 style="color: var(--text-muted); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; margin-bottom: 0.5rem;">Genres</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        {% for genre in game.genres %}
+                            <li style="margin-bottom: 0.25rem; font-weight: 500;">• {{ genre.name }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="color: var(--text-muted); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; margin-bottom: 0.5rem;">Platforms</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        {% for platform in game.platforms %}
+                            <li style="margin-bottom: 0.25rem; font-weight: 500;">• {{ platform.name }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

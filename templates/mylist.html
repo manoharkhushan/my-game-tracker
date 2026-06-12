@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="profile-header">
+    <h1 style="color: var(--accent-purple);">My Tracked Games</h1>
+    <p style="color: var(--text-muted); margin-top: 0.5rem;">Manage everything you are playing, have beaten, or want to play.</p>
+</section>
+
+<section class="user-list-section">
+    <table class="user-table">
+        <tr>
+            <th>Game Title</th>
+            <th>Status</th>
+            <th>Your Score</th>
+        </tr>
+        
+        {% for game in user_games %}
+        <tr>
+            <td class="game-title">{{ game.name }}</td>
+            <td>
+                <span class="status-badge">{{ game.status }}</span>
+            </td>
+            <td>{{ game.user_score }} / 10</td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}

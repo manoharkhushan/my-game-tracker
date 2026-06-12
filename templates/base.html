@@ -3,32 +3,150 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MyGameList - Track & Discover Games</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>MyGameTracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Premium Dark Theme Colors */
+            --bg-deep: #09090E;
+            --bg-card: #141419;
+            --bg-card-hover: #1c1c24;
+            --accent-primary: #8A2BE2; /* Neon Purple */
+            --accent-secondary: #00E5FF; /* Cyan */
+            --text-main: #FFFFFF;
+            --text-muted: #8A8A93;
+            --glass-bg: rgba(20, 20, 25, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 10px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-primary); }
+
+        /* Sleek Glassmorphism Navbar */
+        nav {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo span { color: var(--accent-primary); }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--text-main); }
+
+        /* Modern Search Bar */
+        .search-bar {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            padding: 0.5rem 1.5rem;
+            color: white;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'Outfit';
+        }
+        .search-bar:focus {
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        main {
+            padding: 100px 5% 5rem;
+            min-height: 100vh;
+        }
+
+        /* Circular Icon Buttons */
+        .icon-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.2rem;
+        }
+        .icon-btn:hover {
+            background: var(--text-main);
+            color: black;
+            transform: scale(1.1);
+        }
+    </style>
 </head>
 <body>
-    <header class="navbar">
-        <div class="logo">
-            <a href="{{ url_for('index') }}">MyGameList</a>
-        </div>
+    <nav>
+        <a href="{{ url_for('index') }}" class="logo">MY<span>GAME</span>TRACKER</a>
+        
+        <form action="{{ url_for('search') }}" method="POST" style="display: flex; gap: 0.5rem;">
+            <input type="text" name="search_query" class="search-bar" placeholder="Search titles..." required>
+        </form>
+
         <div class="nav-links">
-                <a href="{{ url_for('index') }}">Home</a>
-                <a href="{{ url_for('mylist') }}">My List</a>
-                <a href="{{ url_for('profile') }}">Profile</a>
-            </div>
-    </header>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('rankings') }}">Rankings</a> <a href="{{ url_for('release_calendar') }}">Upcoming</a>
+            <a href="{{ url_for('mylist') }}">Library</a>
+            <a href="{{ url_for('profile') }}">
+                <img src="{{ current_user.avatar if current_user else 'https://api.dicebear.com/7.x/avataaars/svg?seed=Guest' }}" alt="Profile" style="width: 35px; height: 35px; border-radius: 50%; background: #333; border: 2px solid var(--accent-primary);">
+            </a>
+        </div>
+    </nav>
 
-    <div class="ad-container top-ad">
-        <span class="ad-placeholder">Advertisement Space</span>
-    </div>
-
-    <main class="content-wrapper">
-        {% block content %}
-        {% endblock %}
+    <main>
+        {% block content %}{% endblock %}
     </main>
-
-    <footer>
-        <p>&copy; 2026 MyGameList. Powered by IGDB API.</p>
-    </footer>
 </body>
 </html>

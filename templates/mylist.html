@@ -1,28 +1,185 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<section class="profile-header">
-    <h1 style="color: var(--accent-purple);">My Tracked Games</h1>
-    <p style="color: var(--text-muted); margin-top: 0.5rem;">Manage everything you are playing, have beaten, or want to play.</p>
-</section>
+<style>
+    /* Modern Console UI Styles */
+    .modern-list-container {
+        max-width: 1000px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+    
+    .list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        padding-bottom: 1rem;
+    }
 
-<section class="user-list-section">
-    <table class="user-table">
-        <tr>
-            <th>Game Title</th>
-            <th>Status</th>
-            <th>Your Score</th>
-        </tr>
-        
+    .game-row {
+        display: flex;
+        align-items: center;
+        background: linear-gradient(145deg, #1e1e24 0%, #151518 100%);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        padding: 1rem;
+        transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .game-row:hover {
+        transform: scale(1.02);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+        border-color: var(--accent-purple);
+        z-index: 10;
+        position: relative;
+    }
+
+    .game-cover-mini {
+        width: 75px;
+        height: 105px;
+        border-radius: 8px;
+        object-fit: cover;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        background: #222;
+    }
+
+    .game-title-group {
+        flex: 1;
+        margin-left: 1.5rem;
+    }
+
+    .game-title-group h3 {
+        font-size: 1.3rem;
+        color: #fff;
+        margin-bottom: 0.3rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .status-badge-text {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .game-controls {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .modern-select {
+        width: 160px;
+        padding: 0.6rem 1rem;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.4);
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.15);
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        outline: none;
+        transition: all 0.2s;
+        appearance: none; 
+    }
+
+    .modern-select:hover, .modern-select:focus {
+        border-color: var(--accent-purple);
+        background: rgba(0, 0, 0, 0.6);
+    }
+
+    .score-circle {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        border: 2px solid var(--accent-purple);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.1rem;
+        color: var(--accent-purple);
+        background: rgba(187, 134, 252, 0.1);
+    }
+
+    /* NEW: Delete Button Styling */
+    .remove-btn {
+        background: rgba(255, 71, 87, 0.1);
+        border: 1px solid rgba(255, 71, 87, 0.3);
+        color: #ff4757;
+        width: 45px;
+        height: 45px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.2s;
+    }
+
+    .remove-btn:hover {
+        background: rgba(255, 71, 87, 0.2);
+        border-color: #ff4757;
+        transform: scale(1.05);
+    }
+</style>
+
+<div class="modern-list-container">
+    <div class="list-header">
+        <h1 style="font-size: 2.5rem; font-weight: 800; color: #fff;">My Library</h1>
+        <span style="color: var(--text-muted); font-size: 1.1rem;">{{ user_games|length }} Games Tracked</span>
+    </div>
+
+    <div class="game-list">
         {% for game in user_games %}
-        <tr>
-            <td class="game-title">{{ game.name }}</td>
-            <td>
-                <span class="status-badge">{{ game.status }}</span>
-            </td>
-            <td>{{ game.user_score }} / 10</td>
-        </tr>
+        <div class="game-row">
+            
+            {% if game.cover_url %}
+                <img src="{{ game.cover_url }}" alt="{{ game.name }} Cover" class="game-cover-mini">
+            {% else %}
+                <div class="game-cover-mini" style="display: flex; align-items: center; justify-content: center; text-align: center; font-size: 0.7rem; color: #666; padding: 0.5rem;">No Cover</div>
+            {% endif %}
+
+            <div class="game-title-group">
+                <h3>{{ game.name }}</h3>
+                <span class="status-badge-text">
+                    {% if game.status == 'Playing' %}🟢 Active
+                    {% elif game.status == 'Completed' %}🏆 Beaten
+                    {% else %}📅 Backlog {% endif %}
+                </span>
+            </div>
+
+            <div class="game-controls">
+                <form action="{{ url_for('update_status') }}" method="POST" style="margin: 0;">
+                    <input type="hidden" name="game_name" value="{{ game.name }}">
+                    <select name="status" class="modern-select" onchange="this.form.submit()">
+                        <option value="Plan to Play" {% if game.status == 'Plan to Play' %}selected{% endif %}>Plan to Play</option>
+                        <option value="Playing" {% if game.status == 'Playing' %}selected{% endif %}>Playing</option>
+                        <option value="Completed" {% if game.status == 'Completed' %}selected{% endif %}>Completed</option>
+                    </select>
+                </form>
+                
+                <div class="score-circle" title="Your Score">
+                    {{ game.user_score }}
+                </div>
+
+                <form action="{{ url_for('remove_game') }}" method="POST" style="margin: 0;">
+                    <input type="hidden" name="game_name" value="{{ game.name }}">
+                    <button type="submit" class="remove-btn" title="Remove Game">✖</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 4rem 1rem; background: rgba(0,0,0,0.2); border-radius: 12px; border: 1px dashed rgba(255,255,255,0.1);">
+            <h3 style="color: #fff; margin-bottom: 0.5rem;">Your Library is Empty</h3>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Start exploring the database to build your collection.</p>
+            <a href="{{ url_for('index') }}" class="add-btn" style="text-decoration: none; padding: 0.8rem 2rem; display: inline-block; width: auto;">Discover Games</a>
+        </div>
         {% endfor %}
-    </table>
-</section>
+    </div>
+</div>
 {% endblock %}

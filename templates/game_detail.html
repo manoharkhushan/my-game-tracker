@@ -27,7 +27,11 @@
                 <div class="cover-placeholder" style="height: 400px; border-radius: 8px;"></div>
             {% endif %}
             
-            <button class="add-btn" style="margin-top: 1.5rem; padding: 1rem; font-size: 1.1rem; font-weight: bold; width: 100%;">+ Add to My List</button>
+            <form action="{{ url_for('add_game') }}" method="POST" style="margin-top: 1.5rem; width: 100%;">
+                <input type="hidden" name="game_name" value="{{ game.name }}">
+                <input type="hidden" name="cover_url" value="{{ game.cover_url }}"> <button type="submit" class="add-btn" style="padding: 1rem; font-size: 1.1rem; font-weight: bold; width: 100%;">+ Add to My List</button>
+            </form>
+
         </div>
 
         <div class="detail-right-col" style="flex: 2; min-width: 320px;">

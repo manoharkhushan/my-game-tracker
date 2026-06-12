@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="profile-header">
+    <h1 style="color: var(--accent-purple);">Release Calendar</h1>
+    <p style="color: var(--text-muted); margin-top: 0.5rem;">See what's coming next to PC and consoles.</p>
+</section>
+
+<section class="games-section" style="margin-top: 2rem;">
+    <div class="games-grid">
+        {% for game in games %}
+        <div class="game-card" style="position: relative; border: 1px solid rgba(187, 134, 252, 0.3);">
+            
+            <div style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.85); border: 1px solid var(--accent-purple); color: #fff; padding: 0.5rem 0.8rem; border-radius: 6px; font-weight: bold; font-size: 0.85rem; z-index: 10; backdrop-filter: blur(4px);">
+                📅 {{ game.release_date_str }}
+            </div>
+
+            {% if game.cover_url %}
+                <img src="{{ game.cover_url }}" alt="{{ game.name }} Cover" style="width: 100%; height: 280px; object-fit: cover; opacity: 0.9;">
+            {% else %}
+                <div class="cover-placeholder" style="height: 280px;"></div>
+            {% endif %}
+            
+            <div class="game-info">
+                <h3><a href="{{ url_for('game_detail', game_id=game.id) }}" style="color: white; text-decoration: none;">{{ game.name }}</a></h3>
+                
+                <form action="{{ url_for('add_game') }}" method="POST" style="margin: 0; margin-top: 1rem;">
+                    <input type="hidden" name="game_name" value="{{ game.name }}">
+                    <input type="hidden" name="cover_url" value="{{ game.cover_url }}">
+                    <button type="submit" class="add-btn" style="background: transparent; border: 2px solid var(--accent-purple); color: var(--accent-purple);">+ Pre-Save to List</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
